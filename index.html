@@ -46,7 +46,7 @@ function draw(){
     let size=64;
     ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';
     do{ctx.font='700 '+size+'px Amiri, serif';size-=2;}while(ctx.measureText(name).width>RECT.w-60&&size>24);
-    ctx.fillText(name,RECT.x+RECT.w/2,RECT.y+RECT.h/2);
+    ctx.fillText(name,RECT.x+RECT.w/2,RECT.y+RECT.h/2+18);
   }
   clearTimeout(timer);timer=setTimeout(prepare,350);
 }

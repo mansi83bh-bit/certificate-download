@@ -44,7 +44,7 @@ function draw(){
   ctx.drawImage(img,0,0,2000,1414);
   const name=document.getElementById('name').value.trim();
   if(name){
-    let size=76;
+    let size=68;
     ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';
     do{ctx.font='700 '+size+'px Jawal, sans-serif';size-=2;}while(ctx.measureText(name).width>RECT.w-60&&size>24);
     ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5;ctx.strokeText(name,RECT.x+RECT.w/2,RECT.y+RECT.h/2);ctx.fillText(name,RECT.x+RECT.w/2,RECT.y+RECT.h/2);

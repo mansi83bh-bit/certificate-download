@@ -28,6 +28,9 @@ a.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
 <h2 style="font-size:20px;margin:14px 0 6px">تنزيل شهادة الحضور</h2>
 <p>اكتب اسمك بالعربي مثل ما تبيه يظهر على الشهادة</p>
 <input id="name" type="text" placeholder="الاسم الكامل" autocomplete="name">
+<p style="margin:12px 0 6px">اكتب بريدك الإلكتروني لتسجيل حضورك</p>
+<input id="email" type="email" dir="ltr" placeholder="name@example.com" autocomplete="email" inputmode="email">
+<p class="note">يُسجَّل اسمك وبريدك الإلكتروني في سجل حضور الويبينار عند طلب الشهادة.</p>
 <canvas id="cv" width="4000" height="2828"></canvas>
 <div class="btns">
 <a class="btn gold" id="dlPng" download="certificate.png" aria-disabled="true">تنزيل صورة PNG</a>
@@ -74,17 +77,24 @@ function prepare(){
   cv.toBlob(b=>{
     if(pngUrl)URL.revokeObjectURL(pngUrl);
     pngUrl=URL.createObjectURL(b);
-    const a=document.getElementById('dlPng');a.href=pngUrl;a.removeAttribute('aria-disabled');
+    const a=document.getElementById('dlPng');a.href=pngUrl;if(valid())a.removeAttribute('aria-disabled');else a.setAttribute('aria-disabled','true');
     document.getElementById('fullImg').src=pngUrl;
   },'image/png');
   cv.toBlob(async b=>{
     const bytes=new Uint8Array(await b.arrayBuffer());
     if(pdfUrl)URL.revokeObjectURL(pdfUrl);
     pdfUrl=URL.createObjectURL(jpegToPdf(bytes,4000,2828));
-    const a=document.getElementById('dlPdf');a.href=pdfUrl;a.removeAttribute('aria-disabled');
+    const a=document.getElementById('dlPdf');a.href=pdfUrl;if(valid())a.removeAttribute('aria-disabled');else a.setAttribute('aria-disabled','true');
   },'image/jpeg',0.92);
 }
+function valid(){const n=document.getElementById('name').value.trim();const e=document.getElementById('email').value.trim();return n.length>1&&/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);}
+// Registration: Google Form "سجل حضور ويبينار 29 ديسمبر 2026"
+const FORM_ACTION='https://docs.google.com/forms/d/e/1FAIpQLSdUst6er7LE2Ca6HLqrThhIPm73v_58Nub6dhFdka6oHImk-w/formResponse';const ENTRY_NAME='entry.852517670';const ENTRY_EMAIL='entry.1702084124';
+let registeredKey='';
+function register(){if(!valid()||FORM_ACTION.indexOf('__')===0)return;const n=document.getElementById('name').value.trim();const e=document.getElementById('email').value.trim();const key=n+'|'+e.toLowerCase();if(key===registeredKey)return;registeredKey=key;const fd=new FormData();fd.append(ENTRY_NAME,n);fd.append(ENTRY_EMAIL,e);fetch(FORM_ACTION,{method:'POST',mode:'no-cors',body:fd}).catch(()=>{registeredKey='';});}
 document.getElementById('name').addEventListener('input',draw);
+document.getElementById('email').addEventListener('input',draw);
+['dlPng','dlPdf','openImg'].forEach(id=>document.getElementById(id).addEventListener('click',register));
 document.getElementById('openImg').addEventListener('click',()=>{prepare();document.getElementById('overlay').style.display='block';});
 document.getElementById('closeOv').addEventListener('click',()=>document.getElementById('overlay').style.display='none');
 img.onload=()=>{draw();if(document.fonts&&document.fonts.load)document.fonts.load('700 136px "Jawal"','عقيل خليل').then(draw);};
